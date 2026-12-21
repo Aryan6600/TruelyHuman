@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Thinker — Redis &amp; concurrency benchmark</title>
+  <style>
+    :root { --ink:#172033; --paper:#f5f1e8; --muted:#697386; --accent:#db5a42; --line:#cfc8ba; --white:#fffdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:"Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif; }
+    header { padding:54px 6vw 44px; border-bottom:1px solid var(--line); }
+    header h1 { max-width:980px; margin:0 0 16px; font-family:Georgia,"Times New Roman",serif; font-size:clamp(44px,7vw,78px); line-height:.92; letter-spacing:-3px; }
+    header p { max-width:760px; color:var(--muted); font-size:18px; line-height:1.45; }
+    main { width:min(1120px,88vw); margin:auto; padding:46px 0 90px; }
+    h2 { font-family:Georgia,"Times New Roman",serif; font-size:34px; letter-spacing:-1px; margin:52px 0 14px; }
+    h3 { font-family:Georgia,"Times New Roman",serif; font-size:22px; margin:24px 0 8px; }
+    p,li { font-size:16px; line-height:1.55; }
+    code { background:#ebe5da; padding:2px 5px; overflow-wrap:anywhere; }
+    .kicker { color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+    .summary { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:30px 0; }
+    .card { background:var(--white); border-top:4px solid var(--accent); padding:20px; }
+    .card strong { display:block; font-size:30px; }
+    .card span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); background:var(--white); }
+    table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+    caption { padding:12px 14px; color:var(--muted); text-align:left; font-size:12px; }
+    th,td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+    th:first-child,td:first-child { text-align:left; white-space:normal; }
+    th { background:#ebe5da; font-size:11px; letter-spacing:.05em; text-transform:uppercase; }
+    tbody tr:nth-child(even) { background:#f9f6ef; }
+    tbody tr:last-child td { border-bottom:0; }
+    .note { border-left:4px solid var(--accent); background:var(--white); padding:12px 16px; color:var(--muted); }
+    .formula { background:#ebe5da; padding:12px 16px; }
+    .metric-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .metric { background:var(--white); border:1px solid var(--line); padding:18px; }
+    .metric strong { display:block; font-size:24px; }
+    .metric span { color:var(--muted); font-size:13px; }
+    .term-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .term { background:var(--white); border:1px solid var(--line); padding:16px 18px; }
+    .term h3 { margin:0 0 6px; font-size:20px; }
+    .term p { margin:0; color:#4d5668; font-size:14px; }
+    .good { color:#26734d; } .warn { color:#9b4a20; }
+    footer { border-top:1px solid var(--line); padding:28px 6vw; color:var(--muted); font-size:12px; }
+    @media (max-width:760px) {
+      .summary,.metric-grid,.term-grid { grid-template-columns:1fr; }
+      main { width:92vw; }
+      table { font-size:12px; }
+      th,td { padding:9px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="kicker">Live performance test</div>
+    <h1>Redis cache &amp; concurrency benchmark</h1>
+    <p>The Thinker running at <code>localhost:3000</code>, Docker Redis container <code>redis_cnt</code> (<code>3460c578c7a9</code>), and a native Rust TCP load tester.</p>
+  </header>
+
+  <main>
+    <div class="summary">
+      <div class="card"><strong>80</strong><span>Concurrent requests tested</span></div>
+      <div class="card"><strong>18 ms</strong><span>Index p95 at 80 users</span></div>
+      <div class="card"><strong>~31×</strong><span>Index median cache speedup</span></div>
+    </div>
+
+    <h2>Project pages used in the test</h2>
+    <h3>Index</h3>
+    <p>The <strong>Index</strong> is the main article-list page at <code>/</code>. In The Thinker, it shows article cards with fields needed for navigation and discovery—primarily title, subtitle, author, article type, date and slug. Its MongoDB query excludes the full article <code>body</code> to keep index data smaller. Redis caches this card data under <code>pages:index:articles</code> for 300 seconds (5 minutes).</p>
+    <h3>Reader</h3>
+    <p>The <strong>Reader</strong> is the full article page at <code>/read/:slug</code>. It loads one article's complete body and related author/type information. Redis caches a complete reader document under <code>pages:reader:&lt;slug&gt;</code> for 300 seconds. A request for the Reader can therefore come from Redis (a hit) or fall back to MongoDB (a miss).</p>
+
+    <h2>Environment and method</h2>
+    <p>The Rust tester was compiled with <code>rustc -O</code>. It opened raw TCP HTTP/1.0 connections, requested the selected path, and recorded successful responses, elapsed time, throughput and latency percentiles. Cache-hit tests used warmed Redis keys. Cache-miss tests deleted relevant Redis keys and allowed the application to repopulate them.</p>
+
+    <h2>What p50, p95, p99 and throughput mean</h2>
+    <div class="metric-grid">
+      <div class="metric"><strong>p50</strong><span>Median latency: 50% of requests completed within this time.</span></div>
+      <div class="metric"><strong>p95</strong><span>95% completed within this time; 5% were slower.</span></div>
+      <div class="metric"><strong>p99</strong><span>99% completed within this time; 1% were slower.</span></div>
+    </div>
+    <p><strong>Throughput</strong> is aggregate work completed per second (req/s). At 80 simultaneous tester request streams, 800 requests completed in about 163 ms, giving 4,888.78 req/s. This is aggregate throughput—not 4,888 req/s for every individual user; dividing evenly gives roughly 61 req/s per tester thread. It is a short warm-cache burst, not an indefinite sustained-user measurement.</p>
+    <p>For example, p95 = 18 ms means 95% of the recorded requests completed within 18 ms. A percentile describes the tail but is not the maximum; the maximum is reported separately.</p>
+
+    <h2>What the 80-user result supports</h2>
+    <p>Within this warm-cache, short-duration, loopback benchmark, it is fair to say the setup handled at least 80 simultaneous load-test request streams: all 800 requests succeeded, p50 was 15 ms, p95/p99 were 18 ms, and throughput was 4,888.78 req/s. “Users” means simultaneous tester connections/request streams, not 80 realistic browsers with normal reading or think time.</p>
+    <p>This does not prove 80 is the maximum or that the setup can sustain 80 concurrent users indefinitely. It was the highest level tested; no longer soak run or higher-concurrency ramp was performed. A stronger capacity claim needs longer 80-user runs, ramping to 160/320/500 or failure, realistic arrival/think time, and CPU, memory, database and Redis saturation monitoring.</p>
+
+    <h2>Capacity sweep — warmed Index cache</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>“Concurrent users” is the tester’s simultaneous request count.</caption>
+        <thead><tr><th>Users</th><th>Requests</th><th>Req/s</th><th>p50 ms</th><th>p95 ms</th><th>p99 ms</th><th>Max ms</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>10</td><td>747.51</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>5</td><td>50</td><td>2735.22</td><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+          <tr><td>10</td><td>100</td><td>3921.76</td><td>2</td><td>3</td><td>3</td><td>3</td></tr>
+          <tr><td>20</td><td>200</td><td>4409.14</td><td>4</td><td>4</td><td>5</td><td>5</td></tr>
+          <tr><td>40</td><td>400</td><td>4274.96</td><td>8</td><td>11</td><td>11</td><td>11</td></tr>
+          <tr><td>80</td><td>800</td><td>4888.78</td><td>15</td><td>18</td><td>18</td><td>18</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><strong>How to read:</strong> all capacity-sweep requests succeeded. Latency generally rose with concurrency, while p95 remained 18 ms or lower. 80 is the largest level tested, not a demonstrated maximum.</p>
+
+    <h2>Cache hit vs cache miss</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>“—” means average latency was not captured for that run, not that it was zero or failed.</caption>
+        <thead><tr><th>Endpoint/state</th><th>Samples</th><th>Average ms</th><th>Median ms</th><th>p95 ms</th><th>Max ms</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code>, Index hit 20 users</td><td>200</td><td>—</td><td>~3</td><td>6</td><td>6</td></tr>
+          <tr><td><code>/</code>, Index cold miss</td><td>30 cycles</td><td>171.4</td><td>94.5</td><td>770*</td><td>1319</td></tr>
+          <tr><td><code>/read/…</code>, Reader hit 20 users</td><td>200</td><td>—</td><td>~4</td><td>6</td><td>6</td></tr>
+          <tr><td><code>/read/…</code>, Reader cold miss</td><td>20 cycles</td><td>103.4</td><td>87.0</td><td>142*</td><td>449</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>How to read this table:</strong> hit rows found usable Redis data; cold-miss rows deleted Redis data and fell back to MongoDB plus route rendering. “Samples” is request count for hit runs and cold cycles for miss runs. Median/p50 is the midpoint; p95 is the 95th-percentile tail. Cold p95 values are unstable because only 20 or 30 samples were taken and contain outliers. <code>*</code> means the small-sample p95 is less statistically reliable than a p95 calculated from hundreds or thousands of requests.</p>
+    <p class="formula"><strong>Index median speedup:</strong> 94.5 / ~3 = <strong>~31.5× faster</strong>; latency reduction = (94.5−3)/94.5 = <strong>~96.8%</strong>.</p>
+    <p class="formula"><strong>Reader median speedup:</strong> 87 / ~4 = <strong>~21.8× faster</strong>; latency reduction = (87−4)/87 = <strong>~95.4%</strong>.</p>
+
+    <h2>What happens on a cache miss</h2>
+    <ol>
+      <li>Redis has no usable key for the requested page.</li>
+      <li>The route queries MongoDB, including Mongoose population work.</li>
+      <li>EJS renders the response.</li>
+      <li>The route writes a suitable result to Redis with a 300-second TTL.</li>
+      <li>Later requests can be served by Redis until expiry or invalidation.</li>
+    </ol>
+
+    <h2>Performance gain and comparison limits</h2>
+    <p>The observed median comparisons show substantial local benefit: Index cold 94.5 ms versus roughly 3 ms on hit (about 31.5× faster), and Reader cold 87 ms versus roughly 4 ms on hit (about 21.8× faster). These ratios are this machine/run and should not be presented as guaranteed production gains.</p>
+    <p>The hit runs used 200 requests at 20 concurrent users, while miss rows used isolated one-request cold cycles. This makes the miss and hit test shapes unequal. Cold values also varied heavily due to MongoDB/network latency, JIT and container scheduling. A fairer future comparison should run many requests concurrently in both states and report average, p50, p95 and p99.</p>
+
+    <h2>Concurrent misses and stampede risk</h2>
+    <p>The miss test mostly isolated one cold request per deletion. Concurrent cache misses can overlap before Redis is populated. No Redis/Mongo cache stampede lock or request coalescing/single-flight mechanism is implemented, so several requests may query MongoDB and render simultaneously, causing temporary latency and database load.</p>
+
+    <h2>Benchmark caveats</h2>
+    <p class="warn">Loopback TCP, short bursts, warm-cache traffic and only the Index/Reader routes were tested. Internet/TLS distance, sustained traffic, MongoDB replica/network variability, Redis eviction, CPU/memory pressure, and mixed authenticated/POST workload can change results. Throughput is for this machine, not universal capacity.</p>
+
+    <h2>Brutal real-world performance verdict</h2>
+    <p><strong>Bottom line:</strong> the available tests show that a small, cache-warm, low-complexity loopback workload has promising latency and throughput on this machine. They do <em>not</em> demonstrate that this is a production-ready or reliably scalable application. At most, the evidence supports “at least 80 simultaneous load-test request streams worked for a brief burst on the warmed Index route.”</p>
+
+    <h3>What is good</h3>
+    <ul>
+      <li>The Redis hit path is clearly cheaper than the isolated cold MongoDB/render path in the observations: approximately 31.5× lower median latency for Index and 21.8× for Reader.</li>
+      <li>The warmed 80-request-stream run had no recorded HTTP failures and low p95/p99 in that specific burst.</li>
+      <li>The 10 req/s Redis limiter is demonstrably capable of rejecting an over-limit burst, and static assets are separated from application-route accounting.</li>
+    </ul>
+
+    <h3>What is not remotely proven</h3>
+    <ul>
+      <li><strong>No sustained soak test:</strong> 800 requests in roughly 163 ms is not evidence of steady 80-user operation over minutes or hours. Leaks, Redis/Mongo saturation, connection pressure and latency drift remain unknown.</li>
+      <li><strong>No honest capacity ceiling:</strong> 80 was the highest level tested. It is possible the application scales beyond 80, but the test provides no evidence for it and capacity may collapse below 80 under realistic route mixing.</li>
+      <li><strong>Not realistic load:</strong> raw TCP one-request connections, one route, warm Redis, loopback, no browser overhead, no think time and no realistic authenticated/mixed POST traffic are not representative of real users.</li>
+      <li><strong>Hit/miss comparison is methodologically weak:</strong> hit runs used 200 requests at 20 concurrent users; misses used mostly isolated cold cycles. This is not a controlled before/after experiment, and 20/30 cold samples are too small for reliable p95 claims.</li>
+      <li><strong>Cold p95 is especially untrustworthy:</strong> tiny samples and extreme outliers (Index p95 770 ms and max 1319 ms) cannot be extrapolated to production tails.</li>
+      <li><strong>Throughput arithmetic cannot be called capacity:</strong> 4888.78 req/s ÷ 10 is a saturated-user demand estimate, not 488 supported users.</li>
+    </ul>
+
+    <h3>Real application risks that invalidate “production fast” claims</h3>
+    <ul>
+      <li><strong>Cache stampede:</strong> the Index and Reader miss paths can overlap and query MongoDB/render before one request repopulates Redis. There is no coalescing/single-flight mechanism.</li>
+      <li><strong>Partial cache correctness:</strong> Reader cache logic must validate complete document shape and body. A stale or partial entry must not become an application failure or 404 source of truth.</li>
+      <li><strong>Invalidation is incomplete:</strong> cache consistency depends on every mutation and every related author/type change. TTL-only behavior is not a complete write-invalidation strategy.</li>
+      <li><strong>Unbounded HTML is stored and rendered:</strong> Writer rich-text HTML is unsanitized. This is an XSS and layout/security risk for public or shared content.</li>
+      <li><strong>Authentication is not a complete production identity system:</strong> secrets, cookie policy, logout/session revocation, refresh fallback, CSRF, account lockout and abuse controls need review. Returning both tokens in login JSON unnecessarily expands exposure.</li>
+      <li><strong>Route limiter keying needs stronger validation:</strong> verified access-JWT <code>sub</code> is stable across access-token renewal, but IP fallback/NAT and account-wide versus session-wide policy can cause unfair blocking or bypass. Raw access-token strings or refresh JWT <code>jti</code> create different identity and policy problems.</li>
+      <li><strong>Static exemption is not unconditional safety:</strong> assets not counted is reasonable for normal static delivery, but dynamic/sensitive content or asset abuse can bypass application limits; CDN/origin controls should be considered.</li>
+      <li><strong>Operational observability is absent:</strong> no CPU, memory, event-loop delay, Redis latency, MongoDB pool, garbage collection, error rate or saturation measurements are provided.</li>
+    </ul>
+
+    <h3>Expected real-world outcome</h3>
+    <p>For a small editorial/portfolio-style app on modest local hardware, the architecture is probably adequate for low or modest public traffic if Redis/Mongo are reliable and static assets are served efficiently. But the evidence is insufficient to call it robust. It may handle occasional traffic and cached page reads, while becoming much less predictable under cold caches, concurrent misses, Mongo latency, authenticated traffic or abuse. A specific 488-user, 80-user sustainable or 4880 req/s production limit cannot responsibly be claimed.</p>
+    <p class="warn"><strong>Brutal verdict:</strong> promising local microbenchmark, weak engineering capacity evidence. The caching idea is sensible, but the reported number is not a product capacity. The next step is not to run another higher burst; it is to run controlled hit/miss tests with matched concurrency and duration, sustained ramps, realistic routes, resource metrics, error/latency SLOs and failure recovery.</p>
+
+    <h2>Route rate limiting</h2>
+    <p>The application applies Redis-backed <code>express-rate-limit</code> middleware to application routes, except <code>/static</code>. The configured window is 1 second and the limit is 10 requests, so the effective per-key target is 10 req/s. Authenticated requests are intended to be grouped by a stable access-JWT subject (user ID); unauthenticated requests are grouped by normalized IP.</p>
+
+    <h3>Why are static files excluded?</h3>
+    <p>A browser commonly requests a page and then several CSS, JavaScript, font or image assets. If <code>/static</code> were counted in the same 10-request/1-second user bucket, a normal page load could consume most or all of that user's budget before application-route requests are considered. The bucket could appear empty again during every subsequent page load; the user would receive <code>429</code> responses for HTML/API routes even though they did not issue ten application requests. This is especially misleading for a small window of only one second.</p>
+    <p>Static-content exclusion avoids combining application traffic with asset traffic and prevents a page load's fan-out from causing repeated self-throttling. It is sensible for public assets served efficiently by Express or a CDN. It also creates edge risks: if a static route is expensive or abused, or serves sensitive/uncached content, it should not be unlimited; a separate asset/CDN limit or a broader traffic limit is preferable. Static assets should not be used as an application-route bypass if dynamic content is later mounted under <code>/static</code>.</p>
+
+    <h3>Why use the access-JWT subject rather than the refresh token?</h3>
+    <p>The current limiter key is based on the access JWT's stable <code>sub</code> (the user ID), not the access token string or refresh token. The access JWT expires and is reissued, but the subject should remain the same, so its Redis bucket should continue across access-token renewals. If the key were the full access token, every 5-minute refresh could create a new bucket and reset the rate limit. If the key were a single refresh JWT ID (<code>jti</code>), that could be more stable than the access token, but refresh cookies are not needed on every application route and should not become the limiter's normal source of identity.</p>
+    <p>The refresh token is also session-oriented: it is longer lived, more sensitive, and may not be sent or used on many routes. Validating it for every application request could add crypto/work and expose the refresh credential to request handling unnecessarily. A stable account ID or refresh-session ID is more appropriate for rate limiting, depending on security requirements.</p>
+    <p><strong>Edge-case concern:</strong> the user's description of “bucket is empty and key expires, he will get a new key and exceed” is avoided by using <code>sub</code> rather than the access token value. If the implementation keys by the raw access token, the concern is real. A subject-ID bucket can still be bypassed or miscounted if tokens are forged/verified incorrectly, or if account/session identity changes. It can also be evaded by signing out and in with a deliberately mutable key, or by clients changing IP if IP is used for anonymous traffic.</p>
+    <p>Other design choices are also important: use stable verified identity, not an unsigned claim or user-provided header; decide whether to separate or combine device/session buckets; and consider a per-user <em>and</em> per-IP/global limit to prevent one shared IP or distributed identity from harming others. Account-ID grouping can make one logged-in identity share an aggregate limit across devices, while refresh-session grouping can isolate sessions but allow multiple sessions for one account. A refresh JWT's <code>jti</code> could be used as a stable session key for 10 days, but this would require safe refresh-cookie validation/session lookup on the limited request path and is generally a different policy than account-wide limiting.</p>
+
+    <h3>Limiter test</h3>
+    <p>The Rust limiter test issued 20 requests in a burst to <code>/login/</code> and 20 to <code>/static/README.txt</code>. The protected application route returned 10 <code>200</code> responses and 10 <code>429</code> responses, with <code>Retry-After: 1</code>; static returned 20 <code>200</code> responses and no <code>429</code> responses.</p>
+    <p><strong>429</strong> means “Too Many Requests.” <strong>Static exemption</strong> means <code>/static</code> assets bypass this application-route limiter rather than counting against the 10-request budget.</p>
+
+    <h2>Question: throughput divided by the per-user rate limit</h2>
+    <p><strong>Question:</strong> “If I constrain every user to 10 requests/second, and my throughput is 4880 requests/second, can I serve almost 488 users?”</p>
+    <p><strong>Explanation:</strong> A simple ideal-demand calculation is:</p>
+    <p class="formula"><strong>4880 req/s ÷ 10 req/s per fully saturated user = 488 users</strong></p>
+    <p>Using the more precise observed value of 4,888.78 req/s gives approximately:</p>
+    <p class="formula"><strong>4888.78 req/s ÷ 10 = 488.878 users</strong></p>
+    <p>This is a theoretical upper estimate, not a proven supported-user count. It answers “how many fully saturated users could collectively produce 4880 req/s?”: about 488, if every user continuously generates exactly 10 requests/second and all application work remains within throughput and latency limits.</p>
+    <p><strong>Important qualifications:</strong></p>
+    <ul>
+      <li>The 4,888.78 req/s result was a short, warm-cache burst for 80 simultaneous tester request streams, not a sustained-production test.</li>
+      <li>Most realistic users send fewer than 10 req/s or have bursts and idle periods; “488 users” cannot be inferred by simply counting logged-in people.</li>
+      <li>The number means 488 fully saturated users under the rate-limit assumption, not 488 concurrent HTTP requests. Idle periods lower demand, while bursts can briefly be much higher than the average.</li>
+      <li>Redis rate-counter operations, authentication, MongoDB, EJS rendering, middleware, network and other route costs consume capacity.</li>
+      <li>Fixed-window boundaries and uneven distribution can create short bursts even though the average is 10 req/s.</li>
+      <li>The limit is configured per selected key (authenticated user ID or normalized IP), so the same user can be counted differently from unauthenticated or NAT/shared-IP traffic.</li>
+    </ul>
+    <p><strong>Safer conclusion:</strong> “If 4880 req/s were a proven sustainable capacity and each user consistently demanded 10 req/s, the ideal 4880/10 = 488-user estimate follows. This does not prove that the application can sustain 488 realistic users.” A reliable user-capacity result requires sustained mixed-route testing at 488 and nearby populations, realistic think time, success/error monitoring and latency/resource saturation criteria.</p>
+
+    <h2>Project and benchmark glossary</h2>
+    <div class="term-grid">
+      <div class="term"><h3>Index</h3><p>The main article-list route/page at <code>/</code>. It is intended for browsing/discovery rather than reading the full article body.</p></div>
+      <div class="term"><h3>Reader</h3><p>The full article route/page at <code>/read/:slug</code>, identified by a slug rather than a numeric ID.</p></div>
+      <div class="term"><h3>Route</h3><p>An Express URL handler such as <code>/</code>, <code>/read/:slug</code> or <code>/write</code>.</p></div>
+      <div class="term"><h3>Slug</h3><p>A readable URL identifier derived from text, such as <code>quiet-architecture-of-attention</code>.</p></div>
+      <div class="term"><h3>Redis</h3><p>An in-memory data store used here as a cache and refresh-session store.</p></div>
+      <div class="term"><h3>Cache hit</h3><p>A requested key is found in Redis, so the route can usually avoid MongoDB and its slower work.</p></div>
+      <div class="term"><h3>Cache miss</h3><p>A requested key is absent or unusable, so the route falls back to MongoDB or another source.</p></div>
+      <div class="term"><h3>TTL</h3><p>Time to live. <code>EX:300</code> means Redis should retain a key for 300 seconds (5 minutes).</p></div>
+      <div class="term"><h3>MongoDB</h3><p>The persistent database used for application records such as articles and authors.</p></div>
+      <div class="term"><h3>Mongoose</h3><p>The Node.js ODM used to define schemas, query MongoDB and populate related references.</p></div>
+      <div class="term"><h3>Population/Populate</h3><p>Mongoose resolving an ObjectId reference into fields from a related collection, such as an article's author or type.</p></div>
+      <div class="term"><h3>EJS</h3><p>The templating engine used to turn server data and HTML templates into the response sent to browsers.</p></div>
+      <div class="term"><h3>Express</h3><p>The Node.js web framework handling routes and HTTP middleware.</p></div>
+      <div class="term"><h3>TCP</h3><p>Transport protocol used for Redis/client connections and the raw Rust HTTP load-test connections.</p></div>
+      <div class="term"><h3>HTTP loopback</h3><p>Traffic sent to <code>localhost</code>, staying on the same machine. It does not measure internet or remote-network latency.</p></div>
+      <div class="term"><h3>Concurrent users</h3><p>Simultaneous active load-test request streams. In this report it is a tester concurrency setting, not a validated count of realistic human users.</p></div>
+      <div class="term"><h3>Latency</h3><p>Elapsed time for a request or operation, measured here in milliseconds.</p></div>
+      <div class="term"><h3>Average</h3><p>Sum of observations divided by count. It can be strongly affected by outliers.</p></div>
+      <div class="term"><h3>Median/p50</h3><p>The middle latency: half observations are below it and half above it.</p></div>
+      <div class="term"><h3>p95/p99</h3><p>Tail latency percentiles: respectively 95% and 99% of requests finish within the reported time.</p></div>
+      <div class="term"><h3>Maximum/max</h3><p>The slowest observed request. It is not necessarily a percentile or typical request.</p></div>
+      <div class="term"><h3>Req/s</h3><p>Completed requests per second, used here as throughput.</p></div>
+      <div class="term"><h3>Cold cycle</h3><p>Deleting a cache key and issuing a request that must refill cache and commonly exercise MongoDB.</p></div>
+      <div class="term"><h3>Cache stampede</h3><p>A burst of misses that overlap and repeatedly do the same database/render work before Redis is repopulated.</p></div>
+      <div class="term"><h3>Request coalescing/single-flight</h3><p>A mechanism that combines overlapping requests for the same cache key so only one performs the expensive fallback.</p></div>
+      <div class="term"><h3>Soak test</h3><p>A longer-duration load test used to identify drift, leaks and sustained behavior.</p></div>
+      <div class="term"><h3>Capacity ceiling</h3><p>The load level beyond which an application or dependency cannot meet success/latency targets.</p></div>
+      <div class="term"><h3>Docker container</h3><p>An isolated running environment/package. <code>redis_cnt</code> is the Redis container name used in this test.</p></div>
+      <div class="term"><h3>Rust load tester</h3><p>The native compiled benchmark program that issued and timed HTTP requests.</p></div>
+      <div class="term"><h3>HTTP 200</h3><p>A successful HTTP response status used as the success criterion in this tester.</p></div>
+      <div class="term"><h3>HTTP 429</h3><p>“Too Many Requests”: the rate limiter rejected the request for exceeding its configured budget.</p></div>
+      <div class="term"><h3>Rate limiter</h3><p>Middleware that counts and restricts requests by a key such as user ID or IP during a time window.</p></div>
+      <div class="term"><h3>Static route</h3><p><code>/static</code> serves files from the static folder and is excluded from the application route limiter.</p></div>
+      <div class="term"><h3>Retry-After</h3><p>An HTTP header telling a client when it may retry; this test returned 1 second for rejected requests.</p></div>
+      <div class="term"><h3>Normalized IP</h3><p>An IP identifier normalized consistently for limiter grouping, including IPv6 handling.</p></div>
+    </div>
+  </main>
+
+  <footer>Rust sources: <code>benchmarks/rust_load_test.rs</code> and <code>benchmarks/rate_limit_test.rs</code>. Raw run output was collected on the host. Redis keys were deleted for miss tests and normally repopulated by the application.</footer>
+</body>
+</html>

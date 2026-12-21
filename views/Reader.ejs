@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= article ? article.title : 'Article not found' %> — The Thinker</title>
+  <style>
+    :root { --ink:#172033; --muted:#697386; --paper:#f5f1e8; --accent:#db5a42; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,"Times New Roman",serif; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:28px 6vw; border-bottom:1px solid #cfc8ba; }
+    .brand { color:inherit; font-size:27px; font-weight:bold; letter-spacing:-1px; text-decoration:none; }
+    header a:last-child { color:var(--muted); font-family:Arial,sans-serif; font-size:12px; text-decoration:none; text-transform:uppercase; letter-spacing:.12em; }
+    main { width:min(760px,88vw); margin:0 auto; padding:72px 0 100px; }
+    h1 { font-size:clamp(50px,9vw,88px); line-height:.92; letter-spacing:-4px; margin:0 0 24px; }
+    .subtitle { color:var(--muted); font-size:25px; line-height:1.35; }
+    .meta { border-top:1px solid #aaa294; border-bottom:1px solid #aaa294; padding:16px 0; margin:44px 0; font-family:Arial,sans-serif; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.1em; }
+    .body { font-size:21px; line-height:1.72; }
+    .body p { margin:0 0 1.4em; }
+    .not-found { font-size:48px; }
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/">The Thinker</a><a href="/">All essays</a></header>
+  <main>
+    <% if (!article) { %>
+      <h1 class="not-found">Article not found</h1>
+    <% } else { %>
+      <h1><%= article.title %></h1>
+      <% if (article.subtitle) { %><p class="subtitle"><%= article.subtitle %></p><% } %>
+      <div class="meta"><%= article.article_type?.name || 'Article' %> · By <%= article.author?.name || 'The Thinker' %> · <%= new Date(article.date).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) %></div>
+      <div class="body"><%- article.body %></div>
+    <% } %>
+  </main>
+</body>
+</html>

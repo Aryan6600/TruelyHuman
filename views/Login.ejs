@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — The Thinker</title>
+  <style>
+    :root { --ink:#172033; --muted:#697386; --paper:#f5f1e8; --accent:#db5a42; --line:#cfc8ba; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,"Times New Roman",serif; }
+    header { padding:24px 5vw; border-bottom:1px solid var(--line); }
+    .brand { color:inherit; font-size:27px; font-weight:bold; letter-spacing:-1px; text-decoration:none; }
+    main { min-height:calc(100vh - 82px); display:grid; place-items:center; padding:40px 20px; }
+    .login { width:min(430px,100%); }
+    h1 { font-size:58px; line-height:.95; letter-spacing:-3px; margin:0 0 16px; }
+    p { color:var(--muted); }
+    label { display:block; margin:24px 0 8px; color:var(--muted); font-family:Arial,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    input { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; padding:12px 2px; font:20px Georgia,serif; outline:none; }
+    input:focus { border-bottom-color:var(--accent); }
+    button { width:100%; border:0; background:var(--ink); color:white; margin-top:32px; padding:15px; font-family:Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+    .error { color:#a33122; font-family:Arial,sans-serif; font-size:14px; }
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/">The Thinker</a></header>
+  <main>
+    <form class="login" id="login-form">
+      <h1>Welcome back.</h1>
+      <p>Sign in to write and publish.</p>
+      <div id="error" class="error"><%= typeof error !== 'undefined' ? error : '' %></div>
+      <label for="identity">Username or email</label>
+      <input id="identity" name="identity" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const response = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        document.getElementById('error').textContent = result.error || 'Unable to sign in.';
+        return;
+      }
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>
