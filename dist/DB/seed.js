@@ -6,13 +6,13 @@ import bcrypt from 'bcryptjs';
 async function seed() {
     await ConnectDB();
     const authors = await Promise.all([
-        AuthorModel.findOneAndUpdate({ name: 'Maya Chen' }, {
-            name: 'Maya Chen',
-            bio: 'Writer and researcher focused on technology, culture, and the ideas shaping everyday life.',
-            profile_image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330',
-            tags: ['technology', 'culture'],
-            username: 'maya',
-            email: 'maya@truelyhuman.test',
+        AuthorModel.findOneAndUpdate({ name: 'Theo Williams' }, {
+            name: 'Theo Williams',
+            bio: 'Essayist covering science, design, and the surprising systems behind modern work.',
+            profile_image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e',
+            tags: ['science', 'design'],
+            username: 'theo',
+            email: 'theo@truelyhuman.test',
             password: await bcrypt.hash('password123', 12)
         }, { upsert: true, new: true, setDefaultsOnInsert: true }),
         AuthorModel.findOneAndUpdate({ name: 'Theo Williams' }, {
@@ -23,7 +23,7 @@ async function seed() {
             username: 'theo',
             email: 'theo@truelyhuman.test',
             password: await bcrypt.hash('password123', 12)
-        }, { upsert: true, new: true, setDefaultsOnInsert: true })
+        }, { upsert: true, new: true, setDefaultsOnInsert: true }),
     ]);
     const types = await Promise.all(['Essay', 'Reflection', 'Travel'].map((name) => TypesModel.findOneAndUpdate({ name }, { name }, { upsert: true, new: true, setDefaultsOnInsert: true })));
     const articles = [
@@ -56,6 +56,7 @@ async function seed() {
         await ArticleModel.findOneAndUpdate({ slug: article.slug }, { ...article, date: new Date() }, { upsert: true, new: true, setDefaultsOnInsert: true });
     }
     console.log(`Seeded ${authors.length} authors, ${types.length} types, and ${articles.length} articles.`);
+    console.log("Seeded users.");
     process.exit(0);
 }
 seed().catch((error) => {

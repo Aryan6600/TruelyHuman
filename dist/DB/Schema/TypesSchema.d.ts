@@ -1,9 +1,9 @@
-import mongoose from 'mongoose';
+import mongoose, { Model } from 'mongoose';
 interface ITypes {
     name: string;
     doj: Date;
 }
-declare const TypesModel: mongoose.Model<ITypes, {}, {}, {}, mongoose.Document<unknown, {}, ITypes, {}, mongoose.DefaultSchemaOptions> & ITypes & {
+declare const TypesModel: Model<ITypes, {}, {}, {}, mongoose.Document<unknown, {}, ITypes, {}, mongoose.DefaultSchemaOptions> & ITypes & {
     _id: mongoose.Types.ObjectId;
 } & {
     __v: number;

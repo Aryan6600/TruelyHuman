@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Model } from 'mongoose';
 export interface IAuthor {
     name: string;
     doj: Date;
@@ -9,7 +9,7 @@ export interface IAuthor {
     email: string;
     password: string;
 }
-declare const AuthorModel: mongoose.Model<IAuthor, {}, {}, {}, mongoose.Document<unknown, {}, IAuthor, {}, mongoose.DefaultSchemaOptions> & IAuthor & {
+declare const AuthorModel: Model<IAuthor, {}, {}, {}, mongoose.Document<unknown, {}, IAuthor, {}, mongoose.DefaultSchemaOptions> & IAuthor & {
     _id: mongoose.Types.ObjectId;
 } & {
     __v: number;

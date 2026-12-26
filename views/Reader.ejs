@@ -7,6 +7,20 @@
   <title>
     <%= article ? article.title : 'Article not found' %> — TruelyHuman
   </title>
+  <% if (article) { %>
+    <meta name="description" content="<%= article.subtitle || article.title %>">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="/read/<%= article.slug %>">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="TruelyHuman">
+    <meta property="og:title" content="<%= article.title %>">
+    <meta property="og:description" content="<%= article.subtitle || article.title %>">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="<%= article.title %>">
+    <meta name="twitter:description" content="<%= article.subtitle || article.title %>">
+  <% } else { %>
+    <meta name="robots" content="noindex, follow">
+  <% } %>
   <style>
     :root {
       --ink: #172033;
@@ -97,6 +111,11 @@
     div.cover{
       background-color: #aaa294;
       position: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color:#f5f1e8;
+      font-size: 2em;
       top: 0vh;
       left: 0;
       width: 100vw;
@@ -116,7 +135,7 @@
 </head>
 
 <body>
-  <header><a class="brand" href="/">truelyhuman</a><a href="/">All essays</a></header>
+  <header><a class="brand" href="/">TruelyHuman</a><a href="/">All essays</a></header>
   <main>
     <% if (!article) { %>
       <h1 class="not-found">Article not found</h1>
@@ -134,9 +153,26 @@
                     Date(article.date).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) %>
             </div>
             <div class="body"><%- article.body %></div>
+            <script type="application/ld+json">
+              <%- JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Article",
+                headline: article.title,
+                description: article.subtitle || article.title,
+                datePublished: article.date,
+                author: {
+                  "@type": "Person",
+                  name: article.author?.name || "TruelyHuman"
+                },
+                publisher: {
+                  "@type": "Organization",
+                  name: "TruelyHuman"
+                }
+              }).replace(/</g, "\\u003c") %>
+            </script>
             <% } %>
   </main>
-  <div class="cover"></div>
+  <div class="cover">Loading...</div>
 </body>
 
 </html>

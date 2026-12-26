@@ -1,4 +1,4 @@
-import mongoose, {} from 'mongoose';
+import mongoose from 'mongoose';
 import { config } from 'dotenv';
 config();
 const MONGO_CONN_STR = process.env.MONGO_CONN_STR;

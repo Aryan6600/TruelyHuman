@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Model } from 'mongoose';
 export interface IArticle {
     title: string;
     date: Date;
@@ -8,7 +8,7 @@ export interface IArticle {
     slug: string;
     article_type: mongoose.ObjectId;
 }
-declare const ArticleModel: mongoose.Model<IArticle, {}, {}, {}, mongoose.Document<unknown, {}, IArticle, {}, mongoose.DefaultSchemaOptions> & IArticle & {
+declare const ArticleModel: Model<IArticle, {}, {}, {}, mongoose.Document<unknown, {}, IArticle, {}, mongoose.DefaultSchemaOptions> & IArticle & {
     _id: mongoose.Types.ObjectId;
 } & {
     __v: number;

@@ -4,7 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TruelyHuman</title>
+  <title>TruelyHuman — Essays and ideas</title>
+  <meta name="description" content="Read essays and articles on culture, technology, and the ideas that shape how we live.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TruelyHuman">
+  <meta property="og:title" content="TruelyHuman — Essays and ideas">
+  <meta property="og:description" content="Read essays and articles on culture, technology, and the ideas that shape how we live.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="TruelyHuman — Essays and ideas">
+  <meta name="twitter:description" content="Read essays and articles on culture, technology, and the ideas that shape how we live.">
+  <meta name="google-site-verification" content="_T9S-U8LOeKC1tYFJmCWiTgvCM4uX97Rzf53-1NTRkk" />
   <style>
     :root {
       color-scheme: light;
@@ -38,6 +49,7 @@
       font-size: 4em;
       font-weight: bold;
       letter-spacing: -1px;
+      margin: 0;
     }
 
     nav:has(a) {
@@ -146,7 +158,12 @@
     div.cover{
       background-color: #aaa294;
       position: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color:#f5f1e8;
       top: -100vh;
+      font-size: 2em;
       left: 0;
       width: 100vw;
       height: 100vh;
@@ -186,7 +203,7 @@
   <header>
     <div class="div">
       <p style="text-align: left;margin: 0;">In a world full of Artificials, I seek to be </p>
-       <div class="brand">truelyhuman</div>
+       <h1 class="brand">TruelyHuman</h1>
     </div>
     <nav>
       <% if (loggedIn) { %>
@@ -221,7 +238,7 @@
         <% }) %>
     </section>
   </main>
-  <div class="cover"></div>
+  <div class="cover">Loading...</div>
   <script>
     document.querySelectorAll('.cover-animate').forEach(a=>{
       a.addEventListener('click',e=>{
@@ -233,7 +250,7 @@
         const go = () => {
           window.location.href = url;
         }
-        setTimeout(go,110)
+        setTimeout(go,1120)
       })
     })
   </script>
