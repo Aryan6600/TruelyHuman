@@ -13,7 +13,7 @@ router.get("/", async (req, res) => {
         articles = JSON.parse(cached);
     }
     else {
-        articles = await ArticleModel.find({}, { title: 1, date: 1, author: 1, subtitle: 1, slug: 1, article_type: 1 })
+        articles = await ArticleModel.find({}, { title: 1, date: 1, author: 1, subtitle: 1, slug: 1, article_type: 1, article_image: 1 })
             .populate('author', 'name')
             .populate('article_type', 'name')
             .sort({ date: -1 })

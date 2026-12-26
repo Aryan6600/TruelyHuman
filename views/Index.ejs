@@ -23,6 +23,14 @@
       --muted: #697386;
       --paper: #f5f1e8;
       --accent: #db5a42;
+      --accent-soft: #ead1c8;
+      --line: #aaa294;
+      --cover-muted: #d8d1c4;
+      --sage-tint: rgba(138, 145, 128, .10);
+      --accent-wash: rgba(219, 90, 66, .08);
+      --accent-wash-mobile: rgba(219, 90, 66, .10);
+      --serif-font: Georgia, "Times New Roman", serif;
+      --sans-font: Arial, sans-serif;
     }
 
     * {
@@ -33,7 +41,7 @@
       margin: 0;
       background: var(--paper);
       color: var(--ink);
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: var(--serif-font);
     }
 
     header {
@@ -41,15 +49,17 @@
       justify-content: center;
       align-items: center;
       padding: 28px 6vw;
-      /* border-bottom: 1px solid #cfc8ba; */
-      /* border-bottom: 1px solid #b9b9b9; */
+      background:
+        linear-gradient(100deg, transparent 0 82%, var(--accent-wash) 82% 100%);
     }
 
     .brand {
+      color: var(--ink);
       font-size: 4em;
       font-weight: bold;
       letter-spacing: -1px;
       margin: 0;
+      text-shadow: 3px 3px 0 var(--accent-soft);
     }
 
     nav:has(a) {
@@ -65,7 +75,7 @@
       color: var(--muted);
       background: none;
       border: 0;
-      font-family: Arial, sans-serif;
+      font-family: var(--sans-font);
       font-size: 12px;
       letter-spacing: .12em;
       text-decoration: none;
@@ -100,16 +110,40 @@
     .articles {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      /* border-top: 1px solid #aaa294; */
+      border-top: 3px solid var(--ink);
     }
 
     article {
       /* min-height: 280px; */
       padding-left: 28px;
+      padding-top: 0;
+      padding-right: 28px;
+      padding-bottom: 24px;
       /* max-width: 1200px; */
       /* margin: 0 auto; */
-      border-left: 1px solid #aaa294;
-      border-right: 1px solid #aaa294;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+
+    .article-card {
+      display: block;
+      color: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    article:nth-child(odd) {
+      background: var(--sage-tint);
+    }
+
+    article:nth-child(even) {
+      background: var(--paper);
+    }
+    article:nth-child(even){
+        border-left: none;
+    }
+    article:nth-child(odd){
+        border-right: none;
     }
 
     /* article:not(:first-child) {
@@ -121,9 +155,21 @@
     } */
 
     .number {
+      display: inline-block;
       color: var(--accent);
-      font-family: Arial, sans-serif;
+      font-family: var(--sans-font);
       font-size: 12px;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 4px;
+      margin-top: 24px;
+    }
+
+    .article-image {
+      display: block;
+      width: calc(100% + 56px);
+      height: 220px;
+      object-fit: cover;
+      margin: 0 -28px 18px;
     }
 
     article h2 {
@@ -133,12 +179,11 @@
       letter-spacing: -1px;
     }
 
-    article h2 a {
+    article h2 {
       color: inherit;
-      text-decoration: none;
     }
 
-    article h2 a:hover {
+    .article-card:hover h2 {
       color: var(--accent);
     }
 
@@ -149,51 +194,158 @@
 
     .meta {
       margin-top: 28px;
-      font-family: Arial, sans-serif;
+      font-family: var(--sans-font);
       color: var(--muted);
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: .08em;
     }
-    div.cover{
-      background-color: #aaa294;
+    div.cover {
+      background-color: var(--ink);
       position: fixed;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      color:#f5f1e8;
+      gap: 10px;
+      color: var(--paper);
       top: -100vh;
-      font-size: 2em;
       left: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 1;
+      z-index: 10;
     }
-    div.cover.animate{
-      animation: cover 0.1s forwards ease-in;
+
+    .cover-brand {
+      font-family: var(--serif-font);
+      font-size: clamp(36px, 10vw, 58px);
+      font-weight: bold;
+      letter-spacing: -2px;
+      line-height: 1;
     }
+
+    .cover-label {
+      color: var(--cover-muted);
+      font-family: var(--sans-font);
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    div.cover.animate {
+      animation: cover 0.45s forwards cubic-bezier(.76, 0, .24, 1);
+    }
+
     @keyframes cover {
-      0%{
-        top:-100vh;
+      0% {
+        top: -100vh;
       }
-      100%{
+      100% {
         top: 0;
       }
     }
     @media (max-width:760px) {
+      header {
+        align-items: center;
+        flex-direction: column;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+        padding: 24px 5vw 20px;
+        text-align: center;
+        background:
+          linear-gradient(160deg, transparent 0 72%, var(--accent-wash-mobile) 72% 100%);
+      }
+
+      .brand {
+        font-size: clamp(40px, 11vw, 46px);
+        line-height: .92;
+        letter-spacing: -2px;
+        overflow-wrap: anywhere;
+      }
+
+      header .div p {
+        font-size: 12px;
+        line-height: 1.35;
+        text-align: center !important;
+      }
+
+      nav:has(a) {
+        justify-content: center;
+        flex: none;
+      }
+
+      main {
+        width: 90vw;
+        padding: 24px 0 56px;
+      }
+
       .articles {
         grid-template-columns: 1fr;
+        border-top: 2px solid var(--ink);
       }
 
       article,
-      article:not(:first-child) {
+      article:not(:first-child),
+      article:last-child {
+        border-top: 0;
         border-right: 0;
-        border-bottom: 1px solid #aaa294;
-        padding: 28px 0;
+        border-left: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 0 12px 32px;
+      }
+
+      article:nth-child(odd) {
+        background: var(--sage-tint);
+      }
+
+      article:nth-child(even) {
+        background: transparent;
+      }
+
+      article:last-child {
+        border-bottom: 1px solid var(--line);
       }
 
       .intro h1 {
         letter-spacing: -3px;
+      }
+
+      article h2 {
+        font-size: 27px;
+        margin-top: 16px;
+      }
+
+      .number {
+        margin-top: 20px;
+      }
+
+      .article-image {
+        width: calc(100% + 24px);
+        height: 190px;
+        margin-right: -12px;
+        margin-left: -12px;
+      }
+
+      .subtitle {
+        font-size: 17px;
+      }
+
+      .meta {
+        margin-top: 20px;
+      }
+    }
+
+    @media (max-width:380px) {
+      .brand {
+        font-size: 38px;
+      }
+
+      main {
+        width: 88vw;
+      }
+
+      header {
+        padding-top: 20px;
       }
     }
   </style>
@@ -203,7 +355,7 @@
   <header>
     <div class="div">
       <p style="text-align: left;margin: 0;">In a world full of Artificials, I seek to be </p>
-       <h1 class="brand">TruelyHuman</h1>
+       <h1 class="brand">truelyhuman</h1>
     </div>
     <nav>
       <% if (loggedIn) { %>
@@ -220,25 +372,31 @@
     <section class="articles">
       <% articles.forEach((article, index)=> { %>
         <article>
-          <span class="number">
-            <%= String(index + 1).padStart(2, '0' ) %>
-          </span>
-          <h2><a href="/read/<%= article.slug %>" class="cover-animate">
-              <%= article.title %>
-            </a></h2>
-          <% if (article.subtitle) { %>
-            <p class="subtitle">
-              <%= article.subtitle %>
-            </p>
+          <a href="/read/<%= article.slug %>" class="article-card cover-animate">
+            <% if (article.article_image) { %>
+              <img class="article-image" src="<%= article.article_image %>" alt="<%= article.title %>">
             <% } %>
-              <div class="meta">
-                <%= article.article_type?.name || 'Article' %> · <%= article.author?.name || 'TruelyHuman' %>
-              </div>
+            <span class="number">
+              <%= String(index + 1).padStart(2, '0' ) %>
+            </span>
+            <h2><%= article.title %></h2>
+            <% if (article.subtitle) { %>
+              <p class="subtitle">
+                <%= article.subtitle %>
+              </p>
+              <% } %>
+                <div class="meta">
+                  <%= article.article_type?.name || 'Article' %> · <%= article.author?.name || 'TruelyHuman' %>
+                </div>
+          </a>
         </article>
         <% }) %>
     </section>
   </main>
-  <div class="cover">Loading...</div>
+  <div class="cover" aria-hidden="true">
+    <span class="cover-brand">truelyhuman</span>
+    <span class="cover-label">Opening essay</span>
+  </div>
   <script>
     document.querySelectorAll('.cover-animate').forEach(a=>{
       a.addEventListener('click',e=>{
@@ -250,7 +408,7 @@
         const go = () => {
           window.location.href = url;
         }
-        setTimeout(go,1120)
+        setTimeout(go, 650)
       })
     })
   </script>

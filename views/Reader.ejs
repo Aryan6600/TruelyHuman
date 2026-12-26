@@ -105,41 +105,143 @@
       margin: 0 0 1.4em;
     }
 
+    .body blockquote {
+      margin: 1.8em 0;
+      padding: 4px 0 4px 24px;
+      border-left: 3px solid var(--accent);
+      color: var(--muted);
+      font-size: 1.12em;
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    .body blockquote p {
+      margin: 0;
+    }
+
+    .article-image {
+      display: block;
+      width: 100%;
+      max-height: 520px;
+      object-fit: cover;
+      margin: 0 0 36px;
+    }
+
     .not-found {
       font-size: 48px;
     }
-    div.cover{
-      background-color: #aaa294;
+    div.cover {
+      background-color: var(--ink);
       position: fixed;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      color:#f5f1e8;
-      font-size: 2em;
-      top: 0vh;
+      gap: 10px;
+      color: var(--paper);
+      top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 1;
-      animation: cover 0.15s forwards ease-in;
+      z-index: 10;
+      animation: cover 0.45s forwards cubic-bezier(.76, 0, .24, 1);
     }
+
+    .cover-brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(36px, 10vw, 58px);
+      font-weight: bold;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+
+    .cover-label {
+      color: #d8d1c4;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
     @keyframes cover {
-      0%{
+      0% {
         top: 0;
       }
-      100%{
-        top:-100vh;
+      100% {
+        top: -100vh;
+      }
+    }
+
+    @media (max-width:760px) {
+      header {
+        gap: 16px;
+        padding: 20px 5vw;
+      }
+
+      .brand {
+        font-size: 22px;
+      }
+
+      header a:last-child {
+        font-size: 11px;
+        text-align: right;
+      }
+
+      main {
+        width: 90vw;
+        padding: 48px 0 72px;
+      }
+
+      h1,
+      .not-found {
+        font-size: clamp(42px, 13vw, 58px);
+        letter-spacing: -2.5px;
+        overflow-wrap: anywhere;
+      }
+
+      .subtitle {
+        font-size: 21px;
+      }
+
+      .meta {
+        margin: 32px 0;
+        line-height: 1.6;
+      }
+
+      .body {
+        font-size: 18px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+      }
+
+      .body blockquote {
+        margin: 1.5em 0;
+        padding-left: 18px;
+      }
+    }
+
+    @media (max-width:380px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      header a:last-child {
+        text-align: left;
       }
     }
   </style>
 </head>
 
 <body>
-  <header><a class="brand" href="/">TruelyHuman</a><a href="/">All essays</a></header>
+  <header><a class="brand" href="/">truelyhuman</a><a href="/">All essays</a></header>
   <main>
     <% if (!article) { %>
       <h1 class="not-found">Article not found</h1>
       <% } else { %>
+        <% if (article.article_image) { %>
+          <img class="article-image" src="<%= article.article_image %>" alt="<%= article.title %>">
+        <% } %>
         <h1>
           <%= article.title %>
         </h1>
@@ -172,7 +274,10 @@
             </script>
             <% } %>
   </main>
-  <div class="cover">Loading...</div>
+  <div class="cover" aria-hidden="true">
+    <span class="cover-brand">truelyhuman</span>
+    <span class="cover-label">Opening essay</span>
+  </div>
 </body>
 
 </html>

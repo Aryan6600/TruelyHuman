@@ -17,7 +17,7 @@ router.get("/", async (req: Request, res: Response) => {
   } else {
     articles = await ArticleModel.find(
       {},
-      { title: 1, date: 1, author: 1, subtitle: 1, slug: 1, article_type: 1 }
+      { title: 1, date: 1, author: 1, subtitle: 1, slug: 1, article_type: 1, article_image: 1 }
     )
       .populate('author', 'name')
       .populate('article_type', 'name')

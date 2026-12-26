@@ -33,7 +33,25 @@
     #status { color:var(--muted); font-family:Arial,sans-serif; font-size:13px; }
     .publish { border:0; background:var(--ink); color:white; padding:13px 22px; font-family:Arial,sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
     .publish:disabled { opacity:.55; cursor:wait; }
-    @media (max-width:700px) { .top-fields { grid-template-columns:1fr; } .full { grid-column:auto; } #editor { padding:28px 22px 50px; } }
+    @media (max-width:700px) {
+      header { gap:16px; padding:20px 5vw; }
+      .brand { font-size:22px; }
+      header a:last-child { font-size:11px; text-align:right; }
+      main { width:94vw; padding:38px 0 64px; }
+      .top-fields { grid-template-columns:1fr; }
+      .full { grid-column:auto; }
+      #title { font-size:clamp(34px,11vw,48px); letter-spacing:-2px; }
+      #subtitle { font-size:18px; }
+      .editor-shell { margin-top:28px; }
+      #editor { min-height:380px; padding:28px 20px 50px; font-size:18px; }
+      .actions { align-items:flex-end; flex-wrap:wrap; }
+    }
+
+    @media (max-width:380px) {
+      header { align-items:flex-start; flex-direction:column; }
+      header a:last-child { text-align:left; }
+      #editor { padding-left:16px; padding-right:16px; }
+    }
   </style>
 </head>
 <body>
@@ -52,6 +70,10 @@
         <div>
           <label for="slug">Slug</label>
           <input id="slug" name="slug" placeholder="Generated from title">
+        </div>
+        <div class="full">
+          <label for="article_image">Article image link</label>
+          <input id="article_image" name="article_image" type="url" placeholder="https://example.com/image.jpg">
         </div>
         <div>
           <label for="author">Author</label>
@@ -97,6 +119,7 @@
           <button type="button" data-command="insertOrderedList" title="Numbered list">1. List</button>
           <button type="button" data-command="indent" title="Indent">→</button>
           <button type="button" data-command="outdent" title="Outdent">←</button>
+          <button type="button" id="insert-image" title="Insert image link">Image</button>
           <button type="button" data-command="undo" title="Undo">Undo</button>
           <button type="button" data-command="redo" title="Redo">Redo</button>
         </div>
@@ -128,6 +151,28 @@
     });
     document.getElementById('font-size').addEventListener('change', (event) => {
       document.execCommand('fontSize', false, event.target.value);
+    });
+
+    document.getElementById('insert-image').addEventListener('click', () => {
+      const imageUrl = window.prompt('Image URL (http or https)');
+      if (!imageUrl?.trim()) return;
+
+      try {
+        const parsedUrl = new URL(imageUrl.trim());
+        if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+          throw new Error('Invalid protocol');
+        }
+      } catch {
+        window.alert('Please enter a valid http or https image URL.');
+        return;
+      }
+
+      const altText = window.prompt('Image description (optional)', '') || '';
+      document.execCommand('insertHTML', false,
+        '<p><img src="' + imageUrl.trim().replace(/"/g, '&quot;') +
+        '" alt="' + altText.replace(/"/g, '&quot;').replace(/&/g, '&amp;') +
+        '" style="display:block;width:100%;max-height:520px;object-fit:cover;margin:24px 0;"></p>');
+      editor.focus();
     });
 
     form.addEventListener('submit', async (event) => {

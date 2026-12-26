@@ -30,6 +30,11 @@ const ArticleSchema = new Schema({
         type: mongoose.SchemaTypes.ObjectId,
         ref: 'Types',
         required: true
+    },
+    article_image: {
+        type: String,
+        required: false,
+        default: ''
     }
 });
 const ArticleModel = mongoose.models.Articles || mongoose.model("Articles", ArticleSchema);
