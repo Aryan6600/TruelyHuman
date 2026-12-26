@@ -71,6 +71,10 @@
           <label for="slug">Slug</label>
           <input id="slug" name="slug" placeholder="Generated from title">
         </div>
+        <div class="full">
+          <label for="article_image">Article image link</label>
+          <input id="article_image" name="article_image" type="url" placeholder="https://example.com/image.jpg">
+        </div>
         <div>
           <label for="author">Author</label>
           <select id="author" name="author" required>
@@ -115,6 +119,7 @@
           <button type="button" data-command="insertOrderedList" title="Numbered list">1. List</button>
           <button type="button" data-command="indent" title="Indent">→</button>
           <button type="button" data-command="outdent" title="Outdent">←</button>
+          <button type="button" id="insert-image" title="Insert image link">Image</button>
           <button type="button" data-command="undo" title="Undo">Undo</button>
           <button type="button" data-command="redo" title="Redo">Redo</button>
         </div>
@@ -146,6 +151,28 @@
     });
     document.getElementById('font-size').addEventListener('change', (event) => {
       document.execCommand('fontSize', false, event.target.value);
+    });
+
+    document.getElementById('insert-image').addEventListener('click', () => {
+      const imageUrl = window.prompt('Image URL (http or https)');
+      if (!imageUrl?.trim()) return;
+
+      try {
+        const parsedUrl = new URL(imageUrl.trim());
+        if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+          throw new Error('Invalid protocol');
+        }
+      } catch {
+        window.alert('Please enter a valid http or https image URL.');
+        return;
+      }
+
+      const altText = window.prompt('Image description (optional)', '') || '';
+      document.execCommand('insertHTML', false,
+        '<p><img src="' + imageUrl.trim().replace(/"/g, '&quot;') +
+        '" alt="' + altText.replace(/"/g, '&quot;').replace(/&/g, '&amp;') +
+        '" style="display:block;width:100%;max-height:520px;object-fit:cover;margin:24px 0;"></p>');
+      editor.focus();
     });
 
     form.addEventListener('submit', async (event) => {

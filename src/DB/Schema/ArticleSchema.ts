@@ -7,7 +7,8 @@ export interface IArticle {
   subtitle: string,
   body: string,
   slug:string,
-  article_type:mongoose.ObjectId
+  article_type:mongoose.ObjectId,
+  article_image?: string
 }
 
 const ArticleSchema:Schema<IArticle> = new Schema<IArticle>({
@@ -41,6 +42,11 @@ const ArticleSchema:Schema<IArticle> = new Schema<IArticle>({
     type:mongoose.SchemaTypes.ObjectId,
     ref:'Types',
     required:true
+  },
+  article_image: {
+    type: String,
+    required: false,
+    default: ''
   }
 })
 

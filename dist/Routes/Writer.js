@@ -20,7 +20,7 @@ router.get("/", async (req, res) => {
 });
 router.post("/", async (req, res) => {
     try {
-        const { title, subtitle, body, slug, author, article_type } = req.body;
+        const { title, subtitle, body, slug, author, article_type, article_image } = req.body;
         if (!title?.trim() || !body?.trim() || !author || !article_type) {
             res.status(400).json({ error: 'Title, body, author, and article type are required.' });
             return;
@@ -46,6 +46,20 @@ router.post("/", async (req, res) => {
             res.status(400).json({ error: 'Unable to generate a valid slug.' });
             return;
         }
+        const imageUrl = article_image?.trim() || '';
+        if (imageUrl) {
+            try {
+                const parsedUrl = new URL(imageUrl);
+                if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+                    res.status(400).json({ error: 'Article image must be an http or https URL.' });
+                    return;
+                }
+            }
+            catch {
+                res.status(400).json({ error: 'Article image must be a valid URL.' });
+                return;
+            }
+        }
         const article = new ArticleModel({
             title: title.trim(),
             subtitle: subtitle?.trim() || '',
@@ -53,6 +67,7 @@ router.post("/", async (req, res) => {
             slug: generatedSlug,
             author,
             article_type,
+            article_image: imageUrl,
             date: new Date()
         });
         await article.save();
