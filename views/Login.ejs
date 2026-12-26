@@ -20,10 +20,16 @@
     input:focus { border-bottom-color:var(--accent); }
     button { width:100%; border:0; background:var(--ink); color:white; margin-top:32px; padding:15px; font-family:Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
     .error { color:#a33122; font-family:Arial,sans-serif; font-size:14px; }
+    @media (max-width:700px) {
+      header { padding:20px 5vw; }
+      .brand { font-size:24px; }
+      main { min-height:calc(100vh - 72px); padding:32px 5vw; }
+      h1 { font-size:clamp(42px,14vw,52px); letter-spacing:-2px; }
+    }
   </style>
 </head>
 <body>
-  <header><a class="brand" href="/">TruelyHuman</a></header>
+  <header><a class="brand" href="/">truelyhuman</a></header>
   <main>
     <form class="login" id="login-form">
       <h1>Welcome back.</h1>
