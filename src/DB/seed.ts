@@ -16,7 +16,7 @@ async function seed() {
         profile_image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330',
         tags: ['technology', 'culture'],
         username: 'maya',
-        email: 'maya@thethinker.test',
+        email: 'maya@truelyhuman.test',
         password: await bcrypt.hash('password123', 12)
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -29,7 +29,7 @@ async function seed() {
         profile_image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e',
         tags: ['science', 'design'],
         username: 'theo',
-        email: 'theo@thethinker.test',
+        email: 'theo@truelyhuman.test',
         password: await bcrypt.hash('password123', 12)
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }

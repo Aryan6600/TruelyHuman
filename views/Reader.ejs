@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= article ? article.title : 'Article not found' %> — The Thinker</title>
+  <title><%= article ? article.title : 'Article not found' %> — TruelyHuman</title>
   <style>
     :root { --ink:#172033; --muted:#697386; --paper:#f5f1e8; --accent:#db5a42; }
     * { box-sizing:border-box; }
@@ -21,14 +21,14 @@
   </style>
 </head>
 <body>
-  <header><a class="brand" href="/">The Thinker</a><a href="/">All essays</a></header>
+  <header><a class="brand" href="/">TruelyHuman</a><a href="/">All essays</a></header>
   <main>
     <% if (!article) { %>
       <h1 class="not-found">Article not found</h1>
     <% } else { %>
       <h1><%= article.title %></h1>
       <% if (article.subtitle) { %><p class="subtitle"><%= article.subtitle %></p><% } %>
-      <div class="meta"><%= article.article_type?.name || 'Article' %> · By <%= article.author?.name || 'The Thinker' %> · <%= new Date(article.date).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) %></div>
+      <div class="meta"><%= article.article_type?.name || 'Article' %> · By <%= article.author?.name || 'TruelyHuman' %> · <%= new Date(article.date).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) %></div>
       <div class="body"><%- article.body %></div>
     <% } %>
   </main>

@@ -1,6 +1,6 @@
-# The Thinker
+# TruelyHuman
 
-The Thinker is a mostly vibe-coded Express/EJS/MongoDB learning project for uploading, publishing, and reading articles. It has a public article index and reader, plus an authenticated admin/writing area with a rich-text editor for creating articles. Recently requested/loaded pages are cached in Redis.
+TruelyHuman is a mostly vibe-coded Express/EJS/MongoDB learning project for uploading, publishing, and reading articles. It has a public article index and reader, plus an authenticated admin/writing area with a rich-text editor for creating articles. Recently requested/loaded pages are cached in Redis.
 
 The project was mainly built to learn caching and request/load management. It uses a Redis-backed rate limiter to cap application traffic, but this is **not** a load balancer or a complete DDoS protection solution: a reverse proxy/load balancer would be needed to distribute traffic across multiple app instances, and production DDoS mitigation would require additional infrastructure and controls.
 

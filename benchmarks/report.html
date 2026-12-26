@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Thinker — Redis &amp; concurrency benchmark</title>
+  <title>TruelyHuman — Redis &amp; concurrency benchmark</title>
   <style>
     :root { --ink:#172033; --paper:#f5f1e8; --muted:#697386; --accent:#db5a42; --line:#cfc8ba; --white:#fffdf8; }
     * { box-sizing:border-box; }
@@ -53,7 +53,7 @@
   <header>
     <div class="kicker">Live performance test</div>
     <h1>Redis cache &amp; concurrency benchmark</h1>
-    <p>The Thinker running at <code>localhost:3000</code>, Docker Redis container <code>redis_cnt</code> (<code>3460c578c7a9</code>), and a native Rust TCP load tester.</p>
+    <p>TruelyHuman running at <code>localhost:3000</code>, Docker Redis container <code>redis_cnt</code> (<code>3460c578c7a9</code>), and a native Rust TCP load tester.</p>
   </header>
 
   <main>
@@ -65,7 +65,7 @@
 
     <h2>Project pages used in the test</h2>
     <h3>Index</h3>
-    <p>The <strong>Index</strong> is the main article-list page at <code>/</code>. In The Thinker, it shows article cards with fields needed for navigation and discovery—primarily title, subtitle, author, article type, date and slug. Its MongoDB query excludes the full article <code>body</code> to keep index data smaller. Redis caches this card data under <code>pages:index:articles</code> for 300 seconds (5 minutes).</p>
+    <p>The <strong>Index</strong> is the main article-list page at <code>/</code>. In TruelyHuman, it shows article cards with fields needed for navigation and discovery—primarily title, subtitle, author, article type, date and slug. Its MongoDB query excludes the full article <code>body</code> to keep index data smaller. Redis caches this card data under <code>pages:index:articles</code> for 300 seconds (5 minutes).</p>
     <h3>Reader</h3>
     <p>The <strong>Reader</strong> is the full article page at <code>/read/:slug</code>. It loads one article's complete body and related author/type information. Redis caches a complete reader document under <code>pages:reader:&lt;slug&gt;</code> for 300 seconds. A request for the Reader can therefore come from Redis (a hit) or fall back to MongoDB (a miss).</p>
 

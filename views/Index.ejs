@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Thinker</title>
+  <title>TruelyHuman</title>
   <style>
     :root { color-scheme: light; --ink:#172033; --muted:#697386; --paper:#f5f1e8; --accent:#db5a42; }
     * { box-sizing: border-box; }
@@ -31,7 +31,7 @@
 </head>
 <body>
   <header>
-    <div class="brand">The Thinker</div>
+    <div class="brand">TruelyHuman</div>
     <nav>
       <a href="/write">Write</a>
       <% if (loggedIn) { %>
@@ -52,7 +52,7 @@
           <span class="number"><%= String(index + 1).padStart(2, '0') %></span>
           <h2><a href="/read/<%= article.slug %>"><%= article.title %></a></h2>
           <% if (article.subtitle) { %><p class="subtitle"><%= article.subtitle %></p><% } %>
-          <div class="meta"><%= article.article_type?.name || 'Article' %> · <%= article.author?.name || 'The Thinker' %></div>
+          <div class="meta"><%= article.article_type?.name || 'Article' %> · <%= article.author?.name || 'TruelyHuman' %></div>
         </article>
       <% }) %>
     </section>
