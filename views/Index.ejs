@@ -1,61 +1,242 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TruelyHuman</title>
   <style>
-    :root { color-scheme: light; --ink:#172033; --muted:#697386; --paper:#f5f1e8; --accent:#db5a42; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; }
-    header { display:flex; justify-content:space-between; align-items:center; padding:28px 6vw; border-bottom:1px solid #cfc8ba; }
-    .brand { font-size:27px; font-weight:bold; letter-spacing:-1px; }
-    nav { display:flex; align-items:center; gap:22px; }
-    nav a, nav button { color:var(--muted); background:none; border:0; font-family:Arial,sans-serif; font-size:12px; letter-spacing:.12em; text-decoration:none; text-transform:uppercase; cursor:pointer; }
-    main { width:min(1120px,88vw); margin:0 auto; padding:64px 0 80px; }
-    .intro { max-width:760px; margin-bottom:52px; }
-    .intro h1 { font-size:clamp(48px,8vw,92px); line-height:.88; margin:0 0 24px; letter-spacing:-5px; }
-    .intro p { color:var(--muted); font-size:20px; line-height:1.5; }
-    .articles { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid #aaa294; }
-    article { min-height:280px; padding:28px 28px 32px 0; border-right:1px solid #aaa294; }
-    article:not(:first-child) { padding-left:28px; }
-    article:last-child { border-right:0; }
-    .number { color:var(--accent); font-family:Arial,sans-serif; font-size:12px; }
-    article h2 { font-size:31px; line-height:1.02; margin:24px 0 14px; letter-spacing:-1px; }
-    article h2 a { color:inherit; text-decoration:none; }
-    article h2 a:hover { color:var(--accent); }
-    .subtitle { color:var(--muted); line-height:1.45; }
-    .meta { margin-top:28px; font-family:Arial,sans-serif; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
-    @media (max-width:760px) { .articles { grid-template-columns:1fr; } article,article:not(:first-child) { border-right:0; border-bottom:1px solid #aaa294; padding:28px 0; } .intro h1 { letter-spacing:-3px; } }
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #697386;
+      --paper: #f5f1e8;
+      --accent: #db5a42;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 6vw;
+      /* border-bottom: 1px solid #cfc8ba; */
+      /* border-bottom: 1px solid #b9b9b9; */
+    }
+
+    .brand {
+      font-size: 4em;
+      font-weight: bold;
+      letter-spacing: -1px;
+    }
+
+    nav:has(a) {
+      display: flex;
+      justify-content: end;
+      align-items: center;
+      gap: 22px;
+      flex: 1;
+    }
+
+    nav a,
+    nav button {
+      color: var(--muted);
+      background: none;
+      border: 0;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(1120px, 88vw);
+      margin: 0 auto;
+      padding: 64px 0 80px;
+    }
+
+    .intro {
+      max-width: 760px;
+      margin-bottom: 52px;
+    }
+
+    .intro h1 {
+      font-size: clamp(48px, 8vw, 92px);
+      line-height: .88;
+      margin: 0 0 24px;
+      letter-spacing: -5px;
+    }
+
+    .intro p {
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.5;
+    }
+
+    .articles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      /* border-top: 1px solid #aaa294; */
+    }
+
+    article {
+      /* min-height: 280px; */
+      padding-left: 28px;
+      /* max-width: 1200px; */
+      /* margin: 0 auto; */
+      border-left: 1px solid #aaa294;
+      border-right: 1px solid #aaa294;
+    }
+
+    /* article:not(:first-child) {
+      padding-left: 28px;
+    } */
+
+    /* article:last-child {
+      border-right: 0;
+    } */
+
+    .number {
+      color: var(--accent);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+
+    article h2 {
+      font-size: 31px;
+      line-height: 1.02;
+      margin: 24px 0 14px;
+      letter-spacing: -1px;
+    }
+
+    article h2 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    article h2 a:hover {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .meta {
+      margin-top: 28px;
+      font-family: Arial, sans-serif;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    div.cover{
+      background-color: #aaa294;
+      position: fixed;
+      top: -100vh;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    div.cover.animate{
+      animation: cover 0.1s forwards ease-in;
+    }
+    @keyframes cover {
+      0%{
+        top:-100vh;
+      }
+      100%{
+        top: 0;
+      }
+    }
+    @media (max-width:760px) {
+      .articles {
+        grid-template-columns: 1fr;
+      }
+
+      article,
+      article:not(:first-child) {
+        border-right: 0;
+        border-bottom: 1px solid #aaa294;
+        padding: 28px 0;
+      }
+
+      .intro h1 {
+        letter-spacing: -3px;
+      }
+    }
   </style>
 </head>
+
 <body>
   <header>
-    <div class="brand">TruelyHuman</div>
+    <div class="div">
+      <p style="text-align: left;margin: 0;">In a world full of Artificials, I seek to be </p>
+       <div class="brand">truelyhuman</div>
+    </div>
     <nav>
-      <a href="/write">Write</a>
       <% if (loggedIn) { %>
+        <a href="/write">Write</a>
         <form action="/logout" method="post"><button type="submit">Logout</button></form>
-      <% } else { %>
-        <a href="/login">Login</a>
-      <% } %>
+        <% } %>
     </nav>
   </header>
   <main>
-    <section class="intro">
+    <!-- <section class="intro">
       <h1>Ideas worth sitting with.</h1>
       <p>Essays on technology, culture, and the systems that shape how we live and work.</p>
-    </section>
+    </section> -->
     <section class="articles">
-      <% articles.forEach((article, index) => { %>
+      <% articles.forEach((article, index)=> { %>
         <article>
-          <span class="number"><%= String(index + 1).padStart(2, '0') %></span>
-          <h2><a href="/read/<%= article.slug %>"><%= article.title %></a></h2>
-          <% if (article.subtitle) { %><p class="subtitle"><%= article.subtitle %></p><% } %>
-          <div class="meta"><%= article.article_type?.name || 'Article' %> · <%= article.author?.name || 'TruelyHuman' %></div>
+          <span class="number">
+            <%= String(index + 1).padStart(2, '0' ) %>
+          </span>
+          <h2><a href="/read/<%= article.slug %>" class="cover-animate">
+              <%= article.title %>
+            </a></h2>
+          <% if (article.subtitle) { %>
+            <p class="subtitle">
+              <%= article.subtitle %>
+            </p>
+            <% } %>
+              <div class="meta">
+                <%= article.article_type?.name || 'Article' %> · <%= article.author?.name || 'TruelyHuman' %>
+              </div>
         </article>
-      <% }) %>
+        <% }) %>
     </section>
   </main>
+  <div class="cover"></div>
+  <script>
+    document.querySelectorAll('.cover-animate').forEach(a=>{
+      a.addEventListener('click',e=>{
+        const url = a.href;
+        if (!url || a.target === '_blank' || e.metaKey || e.ctrlKey) return;
+
+        e.preventDefault();
+        document.querySelector('.cover').classList.add('animate');
+        const go = () => {
+          window.location.href = url;
+        }
+        setTimeout(go,110)
+      })
+    })
+  </script>
 </body>
+
 </html>
