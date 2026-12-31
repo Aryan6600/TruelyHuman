@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contribution Guidelines
+    url: https://github.com/Aryan6600/TruelyHuman/blob/main/CONTRIBUTING.md
+    about: Read how to set up TruelyHuman, pick an issue, and submit a pull request.
+  - name: Security Vulnerability Reporting
+    url: https://github.com/Aryan6600/TruelyHuman/security/advisories/new
+    about: Report security vulnerabilities privately instead of opening a public issue.
