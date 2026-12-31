@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Write — TruelyHuman</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    :root { --ink:#172033; --muted:#697386; --paper:#f5f1e8; --accent:#db5a42; --line:#cfc8ba; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,"Times New Roman",serif; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:24px 5vw; border-bottom:1px solid var(--line); }
+    .brand { color:inherit; font-size:27px; font-weight:bold; letter-spacing:-1px; text-decoration:none; }
+    header a:last-child { color:var(--muted); font-family:Arial,sans-serif; font-size:12px; text-decoration:none; text-transform:uppercase; letter-spacing:.12em; }
+    main { width:min(980px,92vw); margin:0 auto; padding:52px 0 90px; }
+    .top-fields { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:28px; }
+    .full { grid-column:1/-1; }
+    label { display:block; margin-bottom:8px; color:var(--muted); font-family:Arial,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    input, select { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); font:inherit; padding:12px 2px; outline:none; }
+    input:focus, select:focus { border-bottom-color:var(--accent); }
+    #title { font-size:clamp(38px,7vw,68px); line-height:1; letter-spacing:-3px; }
+    #subtitle { font-size:20px; }
+    .editor-shell { margin-top:38px; border:1px solid var(--line); background:#fffdf8; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:8px; border-bottom:1px solid var(--line); background:#ebe5da; }
+    .toolbar button, .toolbar select { width:auto; min-height:34px; border:0; border-radius:3px; background:#fffdf8; color:var(--ink); padding:6px 9px; font-family:Arial,sans-serif; cursor:pointer; }
+    .toolbar button:hover { background:#ddd5c7; }
+    .toolbar select { border-bottom:0; }
+    #editor { min-height:440px; padding:38px 44px 70px; outline:none; font-size:20px; line-height:1.65; }
+    #editor:empty::before { content:"Start writing…"; color:#9b978e; }
+    #editor h1 { font-size:42px; } #editor h2 { font-size:34px; } #editor h3 { font-size:26px; }
+    #editor blockquote { margin-left:0; padding-left:24px; border-left:3px solid var(--accent); color:var(--muted); }
+    .actions { display:flex; justify-content:flex-end; align-items:center; gap:16px; margin-top:22px; }
+    #status { color:var(--muted); font-family:Arial,sans-serif; font-size:13px; }
+    .publish { border:0; background:var(--ink); color:white; padding:13px 22px; font-family:Arial,sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+    .publish:disabled { opacity:.55; cursor:wait; }
+    @media (max-width:700px) {
+      header { gap:16px; padding:20px 5vw; }
+      .brand { font-size:22px; }
+      header a:last-child { font-size:11px; text-align:right; }
+      main { width:94vw; padding:38px 0 64px; }
+      .top-fields { grid-template-columns:1fr; }
+      .full { grid-column:auto; }
+      #title { font-size:clamp(34px,11vw,48px); letter-spacing:-2px; }
+      #subtitle { font-size:18px; }
+      .editor-shell { margin-top:28px; }
+      #editor { min-height:380px; padding:28px 20px 50px; font-size:18px; }
+      .actions { align-items:flex-end; flex-wrap:wrap; }
+    }
+
+    @media (max-width:380px) {
+      header { align-items:flex-start; flex-direction:column; }
+      header a:last-child { text-align:left; }
+      #editor { padding-left:16px; padding-right:16px; }
+    }
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/">TruelyHuman</a><a href="/">All essays</a></header>
+  <main>
+    <form id="article-form">
+      <div class="top-fields">
+        <div class="full">
+          <label for="title">Title</label>
+          <input id="title" name="title" value="<%= article.title %>" placeholder="Untitled article" required>
+        </div>
+        <div>
+          <label for="subtitle">Subtitle</label>
+          <input id="subtitle" name="subtitle" value="<%= article.subtitle %>" placeholder="A short introduction">
+        </div>
+        <div>
+          <label for="slug">Slug</label>
+          <input id="slug" name="slug" value="<%= article.slug %>" placeholder="Generated from title">
+        </div>
+        <div class="full">
+          <label for="article_image">Article image link</label>
+          <input id="article_image" name="article_image" type="url" value="<%= article.article_image %>" placeholder="https://example.com/image.jpg">
+        </div>
+        <div>
+          <label for="author">Author</label>
+          <select id="author" name="author" required>
+            <option value="">Choose an author</option>
+            <% authors.forEach((author) => { %><option value="<%= author._id %>" <%= article.author && article.author._id === author._id ? 'selected' : '' %>><%= author.name %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label for="article_type">Article type</label>
+          <select id="article_type" name="article_type" required>
+            <option value="">Choose a type</option>
+            <% types.forEach((type) => { %><option value="<%= type._id %>" <%= article.article_type && article.article_type._id === type._id ? 'selected' : '' %>><%= type.name %></option><% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="editor-shell">
+        <div class="toolbar" aria-label="Formatting toolbar">
+          <select id="format" aria-label="Text style">
+            <option value="p">Paragraph</option>
+            <option value="h1">Heading 1</option>
+            <option value="h2">Heading 2</option>
+            <option value="h3">Heading 3</option>
+            <option value="blockquote">Quote</option>
+          </select>
+          <select id="font" aria-label="Font">
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Arial">Arial</option>
+            <option value="Courier New">Courier New</option>
+          </select>
+          <select id="font-size" aria-label="Font size">
+            <option value="3">Normal</option>
+            <option value="4">Medium</option>
+            <option value="5">Large</option>
+            <option value="6">Extra large</option>
+          </select>
+          <button type="button" data-command="bold" title="Bold"><strong>B</strong></button>
+          <button type="button" data-command="italic" title="Italic"><em>I</em></button>
+          <button type="button" data-command="underline" title="Underline"><u>U</u></button>
+          <button type="button" data-command="insertUnorderedList" title="Bulleted list">• List</button>
+          <button type="button" data-command="insertOrderedList" title="Numbered list">1. List</button>
+          <button type="button" data-command="indent" title="Indent">→</button>
+          <button type="button" data-command="outdent" title="Outdent">←</button>
+          <button type="button" id="insert-image" title="Insert image link">Image</button>
+          <button type="button" data-command="undo" title="Undo">Undo</button>
+          <button type="button" data-command="redo" title="Redo">Redo</button>
+        </div>
+        <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Article text">
+          <%- article.body %>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span id="status" role="status"></span>
+        <button class="publish" type="submit">Update article</button>
+      </div>
+    </form>
+  </main>
+  <script>
+    const editor = document.getElementById('editor');
+    const form = document.getElementById('article-form');
+    const status = document.getElementById('status');
+    const publish = form.querySelector('.publish');
+
+    document.querySelectorAll('[data-command]').forEach((button) => {
+      button.addEventListener('mousedown', (event) => event.preventDefault());
+      button.addEventListener('click', () => document.execCommand(button.dataset.command, false));
+    });
+
+    document.getElementById('format').addEventListener('change', (event) => {
+      document.execCommand('formatBlock', false, event.target.value);
+    });
+    document.getElementById('font').addEventListener('change', (event) => {
+      document.execCommand('fontName', false, event.target.value);
+    });
+    document.getElementById('font-size').addEventListener('change', (event) => {
+      document.execCommand('fontSize', false, event.target.value);
+    });
+
+    document.getElementById('insert-image').addEventListener('click', () => {
+      const imageUrl = window.prompt('Image URL (http or https)');
+      if (!imageUrl?.trim()) return;
+
+      try {
+        const parsedUrl = new URL(imageUrl.trim());
+        if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+          throw new Error('Invalid protocol');
+        }
+      } catch {
+        window.alert('Please enter a valid http or https image URL.');
+        return;
+      }
+
+      const altText = window.prompt('Image description (optional)', '') || '';
+      document.execCommand('insertHTML', false,
+        '<p><img src="' + imageUrl.trim().replace(/"/g, '&quot;') +
+        '" alt="' + altText.replace(/"/g, '&quot;').replace(/&/g, '&amp;') +
+        '" style="display:block;width:100%;max-height:520px;object-fit:cover;margin:24px 0;"></p>');
+      editor.focus();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      publish.disabled = true;
+      status.textContent = 'Publishing…';
+
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+      payload.body = editor.innerHTML;
+
+      try {
+        const response = await fetch('/editor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Unable to publish article.');
+        window.location.href = '/read/' + encodeURIComponent(result.slug);
+      } catch (error) {
+        status.textContent = error.message;
+        publish.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

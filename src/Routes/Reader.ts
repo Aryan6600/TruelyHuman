@@ -1,13 +1,14 @@
 import { Router,type Request,type Response } from "express";
 import ArticleModel from '../DB/Schema/ArticleSchema.js'
 import { redis } from '../DB/redis.js'
+import jwt from 'jsonwebtoken'
 
 const router = Router()
 
 router.get("/:slug", async (req: Request, res: Response) => {
   const slug = req.params.slug
   if (typeof slug !== 'string') {
-    res.status(404).render('Reader', { article: null })
+    res.status(404).render('Reader', { article: null, loggedIn: false })
     return
   }
 
@@ -31,11 +32,20 @@ router.get("/:slug", async (req: Request, res: Response) => {
   }
 
   if (!article) {
-    res.status(404).render('Reader', { article: null })
+    res.status(404).render('Reader', { article: null, loggedIn: false })
     return
   }
-
-  res.render('Reader', { article })
+  let loggedIn = false
+  const accessToken = req.cookies?.access_token
+  if (accessToken && process.env.JWT_SECRET) {
+    try {
+      jwt.verify(accessToken, process.env.JWT_SECRET)
+      loggedIn = true
+    } catch {
+      loggedIn = false
+    }
+  }
+  res.render('Reader', { article, loggedIn })
 })
 
 export default router;

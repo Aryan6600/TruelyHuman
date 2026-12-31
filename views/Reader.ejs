@@ -56,13 +56,17 @@
       text-decoration: none;
     }
 
-    header a:last-child {
+    header a:not(.brand) {
       color: var(--muted);
       font-family: Arial, sans-serif;
       font-size: 12px;
       text-decoration: none;
       text-transform: uppercase;
       letter-spacing: .12em;
+    }
+    header .links{
+      display: flex;
+      gap: 24px;
     }
 
     main {
@@ -234,7 +238,15 @@
 </head>
 
 <body>
-  <header><a class="brand" href="/">truelyhuman</a><a href="/">All essays</a></header>
+  <header>
+    <a class="brand" href="/">truelyhuman</a>
+    <div class="links">
+      <% if (loggedIn) { %>
+        <a href="/editor/<%= article.slug %>">Edit</a>
+      <% } %>
+      <a href="/">All essays</a>
+    </div>
+  </header>
   <main>
     <% if (!article) { %>
       <h1 class="not-found">Article not found</h1>
