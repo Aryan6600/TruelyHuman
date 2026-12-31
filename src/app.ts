@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser'
 import IndexPage from './Routes/Index.js'
 import ReaderPage from './Routes/Reader.js'
 import WriterPage from './Routes/Writer.js'
+import EditorPage from './Routes/Editor.js'
 import LoginPage from './Routes/Login.js'
 import LogoutPage from './Routes/Logout.js'
 import { requireAuth } from './Middlewares/auth.js'
@@ -33,6 +34,7 @@ app.use('/read',ReaderPage)
 app.use('/login', LoginPage)
 app.use('/logout', LogoutPage)
 app.use('/write', requireAuth, WriterPage)
+app.use('/editor', requireAuth, EditorPage)
 
 async function runServer() {
   await Promise.all([ConnectDB(), ConnectRedis()]);
