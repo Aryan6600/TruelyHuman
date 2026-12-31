@@ -9,7 +9,7 @@ Thank you for considering contributing to this project! We welcome help from eve
 We are committed to maintaining a welcoming, supportive environment for all contributors.
 
 - Be **respectful, courteous, and constructive** in all interactions.
-- **Work together, not against each other**—we are all here to improve the project.
+- **Work together, not against each other**, we are all here to improve the project.
 - Anyone who violates this code of conduct **may be banned without prior notice**.
 
 ---
@@ -17,15 +17,15 @@ We are committed to maintaining a welcoming, supportive environment for all cont
 ## Getting Started
 
 ### First-Time Contributors
-If this is your first time contributing to the project (or to open source), we recommend starting with issues labeled **`good first issue`**. These are well-scoped tasks designed to help you get familiar with the codebase and our workflow.
+If this is your first time contributing to the project (or to open source), we recommend starting with issues labeled [good first issue](https://github.com/Aryan6600/TruelyHuman/issues?q=is%3Aissue+state%3Aopen+label%3A%22good+first+issue%22) These are well-scoped tasks designed to help you get familiar with the codebase and our workflow.
 
 ### How contribution works
 1. **Check existing issues first** to see if there is something you'd like to work on.
-2. If you found a bug or have a new feature idea, **create a new issue** using the [Issue Template](#issue-template) below.
-3. Comment to describe your plan and ask to be assigned to the issue. You may use [Assignment Template]().
+2. If you found a bug or have a new feature idea, **create a new issue** using the [Issue Template](templates/ISSUE.md) below.
+3. Comment to describe your plan and ask to be assigned to the issue. You may use [Assignment Template](templates/ASSIGNMENT.md).
 4. Wait for it to be assigned, if asked any questions, respond to that.
 5. Complete the work and test it.
-6. Open a PR using this [PR Template]()
+6. Open a PR using this [PR Template](templates/PR.md)
 7. Respond to review comments.
 
 ---
@@ -52,7 +52,7 @@ If this is your first time contributing to the project (or to open source), we r
 - Only work on issues which are not assigned to anyone.
 - If there is already an open PR, then pick a different one.
 
-For non good first issues: Browse [unassigned issue sorted by recently updated]() to get started.
+For non good first issues: Browse [unassigned issue sorted by recently updated](https://github.com/Aryan6600/TruelyHuman/issues?q=is%3Aissue+state%3Aopen+sort%3Aupdated-desc) to get started.
 
 ## Need Help?
 
